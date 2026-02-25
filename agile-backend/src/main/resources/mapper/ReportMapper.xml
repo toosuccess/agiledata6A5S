@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agiledata.mapper.ReportMapper">
+    <select id="getReportInfo" resultType="com.agiledata.entity.ReportInfo">
+        SELECT 
+            w.报工人 AS reporterName,
+            w.报工日期 AS reportDate,
+            w.请假工时 AS leaveHours,
+            w.累计报工工时 AS totalReportHours,
+            w.标准工时_扣请假后 AS standardHoursAfterLeave,
+            w.报工规范性 AS reportStandardization,
+            w.报工内容详情 AS reportContentDetails,
+            GROUP_CONCAT(DISTINCT e.reportContent SEPARATOR '; ') AS reportSummary 
+        FROM 
+            `weekly_report_check` w 
+        LEFT JOIN 
+            `effort` e ON w.报工人 = e.reportUserName AND w.报工日期 = e.reportDate AND e.reportContent LIKE '%今日工作%' 
+        WHERE  
+            w.报工日期 BETWEEN #{startDate} AND #{endDate}
+            AND w.报工人 = #{reporterName}
+        GROUP BY 
+            w.报工人, w.报工日期, w.请假工时, w.累计报工工时, w.标准工时_扣请假后, w.报工规范性, w.报工内容详情 
+        ORDER BY 
+            w.报工日期 DESC
+    </select>
+</mapper>

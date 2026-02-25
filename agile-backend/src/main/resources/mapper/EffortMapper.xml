@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agiledata.mapper.EffortMapper">
+    <select id="getEffortByUserAndDates" resultType="com.agiledata.entity.EffortInfo">
+        SELECT 
+            e.`报工时间` AS reportDate,
+            CASE 
+                WHEN (e.`需求ID` = 0 OR e.`需求ID` IS NULL) THEN e.`任务ID` 
+                ELSE e.`需求ID` 
+            END AS requirementId,
+            CASE 
+                WHEN (e.`需求ID` = 0 OR e.`需求ID` IS NULL) THEN e.`任务名称` 
+                ELSE e.`需求名称` 
+            END AS requirementName,
+            CASE 
+                WHEN (e.`需求ID` = 0 OR e.`需求ID` IS NULL) THEN '非需求任务' 
+                ELSE '需求任务' 
+            END AS taskCategory,
+            GROUP_CONCAT(e.`任务ID`) AS taskIds,
+            SUM(e.`报工耗时`) AS consumed
+        FROM weekly_report_effort e
+        WHERE 
+            e.`报工人` = #{reportUserName}
+            AND e.`报工时间` BETWEEN #{startDate} AND #{endDate}
+        GROUP BY 
+            e.`报工时间`,
+            CASE 
+                WHEN (e.`需求ID` = 0 OR e.`需求ID` IS NULL) THEN e.`任务ID` 
+                ELSE e.`需求ID` 
+            END,
+            CASE 
+                WHEN (e.`需求ID` = 0 OR e.`需求ID` IS NULL) THEN e.`任务名称` 
+                ELSE e.`需求名称` 
+            END,
+            CASE 
+                WHEN (e.`需求ID` = 0 OR e.`需求ID` IS NULL) THEN '非需求任务' 
+                ELSE '需求任务' 
+            END
+        ORDER BY e.`报工时间`, requirementId
+    </select>
+</mapper>

@@ -1,0 +1,65 @@
+{
+  "name": "agile-data-app",
+  "version": "1.0.0",
+  "description": "敏捷数据管理系统 - 桌面应用",
+  "main": "electron-main.js",
+  "author": "AgileData Team",
+  "scripts": {
+    "dev": "set NODE_ENV=development && electron .",
+    "build:frontend": "cd agile-frontend && npm run build",
+    "build:backend": "cd agile-backend && mvn clean package -DskipTests",
+    "build:win": "electron-builder --win",
+    "build:all": "npm run build:frontend && npm run build:backend && npm run build:win",
+    "pack": "electron-builder --dir",
+    "dist": "npm run build:all"
+  },
+  "build": {
+    "appId": "com.agiledata.desktop",
+    "productName": "AgileData",
+    "directories": {
+      "output": "dist-fixed"
+    },
+    "files": [
+      "electron-main.js",
+      "electron-preload.js",
+      "package.json",
+      "!node_modules/**/*",
+      "!agile-frontend/node_modules/**/*",
+      "!agile-backend/src/**/*",
+      "!agile-backend/target/surefire-reports/**/*",
+      "!agile-backend/target/maven-archiver/**/*",
+      "!agile-backend/target/maven-status/**/*",
+      "!agile-backend/target/generated-sources/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "agile-frontend/dist",
+        "to": "agile-frontend/dist"
+      },
+      {
+        "from": "agile-backend/target/agile-backend-1.0-SNAPSHOT.jar",
+        "to": "agile-backend/target/agile-backend-1.0-SNAPSHOT.jar"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": ["x64"]
+        }
+      ],
+      "verifyUpdateCodeSignature": false
+    },
+    "asar": false,
+    "forceCodeSigning": false
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^25.0.8",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "axios": "^1.13.2"
+  }
+}

@@ -1,0 +1,53 @@
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Dependencies
+.venv/
+
+# Build outputs
+dist/
+target/
+dist-electron/
+dist-fixed/
+dist-new/
+agile-frontend/dist/
+agile-backend/target/
+
+# Electron build outputs (large files)
+*.tar.gz
+*.zip
+*.exe
+!agile-backend/target/*.jar
+
+# IDE
+.idea/
+*.iml
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+coverage/
+agile-frontend/coverage/
+
+# Temp files
+*.tmp
+*.temp
+
+# Trae documents (optional, remove if you want to include)
+# .trae/

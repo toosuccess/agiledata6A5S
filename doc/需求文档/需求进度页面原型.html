@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>需求任务排期 - 页面原型</title>
+  <style>
+    :root{
+      --bg:#0f1115;
+      --panel:#151922;
+      --grid:#2a2f3a;
+      --head:#5a5f66;
+      --text:#e8ecf2;
+      --muted:#b9c0cc;
+      --row:#d6dbe2;
+      --row2:#cfd6df;
+      --yellow:#ffe95a;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC","Noto Sans CJK SC","Microsoft YaHei", sans-serif;
+      color:var(--text);
+    }
+    .page{
+      padding:24px 18px 40px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+    .header{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+    }
+    .title{
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin-top:6px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      background:#111521;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .chip input{
+      background:transparent;
+      border:0;
+      outline:none;
+      color:var(--text);
+      width:220px;
+      font-size:12px;
+    }
+    .btn{
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background:#111521;
+      color:var(--text);
+      font-size:12px;
+      cursor:pointer;
+    }
+    .btn:hover{filter:brightness(1.06)}
+    .card{
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .table-wrap{
+      max-height:520px;           /* 支持滚动条 */
+      overflow:auto;
+    }
+    table{
+      border-collapse:separate;
+      border-spacing:0;
+      width:100%;
+      min-width:980px;
+      color:#111;
+      background:#fff;
+    }
+    thead th{
+      position:sticky;            /* 表头固定 */
+      top:0;
+      z-index:2;
+      background:var(--head);
+      color:#fff;
+      font-weight:700;
+      font-size:13px;
+      padding:10px 12px;
+      border-right:1px solid #3f4348;
+      border-bottom:2px solid #3f4348;
+      white-space:nowrap;
+    }
+    tbody td{
+      background:var(--row);
+      font-size:13px;
+      padding:10px 12px;
+      border-right:1px solid #9aa3ad;
+      border-bottom:1px solid #9aa3ad;
+      vertical-align:middle;
+    }
+    tbody tr:nth-child(even) td{ background:var(--row2); }
+    td.req{
+      font-weight:700;
+      width:220px;
+      vertical-align:top;
+    }
+    td.req .req-id{
+      display:inline-block;
+      font-weight:800;
+      margin-right:6px;
+    }
+    td.req .req-name{
+      font-weight:700;
+    }
+    td.note{ color:#1b1f24; }
+    .hl{
+      background:var(--yellow) !important; /* 黄色高亮 */
+      font-weight:800;
+    }
+    /* 可拖动列宽（纯前端原型：通过 CSS resize + overflow 实现） */
+    th.resizable, td.resizable{
+      resize:horizontal;
+      overflow:auto;
+    }
+
+    /* 进度展示：保持与截图“xx%”相近，额外提供条形辅助 */
+    .progress{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .bar{
+      width:92px;
+      height:8px;
+      background:rgba(0,0,0,.18);
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      background:rgba(0,0,0,.55);
+      width:0%;
+    }
+    .muted{
+      color:#2b3139;
+      opacity:.9;
+    }
+
+    /* 小屏提示 */
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div>
+        <div class="title">需求任务排期（原型）</div>
+        <div class="sub">基于截图还原：包含需求、任务类型、工时、负责人、计划开始/结束日期、工期、进度、截止备注。</div>
+      </div>
+      <div class="actions">
+        <label class="chip" title="按负责人/需求/备注搜索（原型）">
+          🔎
+          <input id="q" placeholder="搜索：负责人 / 需求 / 备注 …" />
+        </label>
+        <button class="btn" id="reset">重置</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th class="resizable">需求</th>
+              <th class="resizable">任务类型</th>
+              <th class="resizable">工时</th>
+              <th class="resizable">负责人</th>
+              <th class="resizable">计划开始日期</th>
+              <th class="resizable">计划结束日期</th>
+              <th class="resizable">工期</th>
+              <th class="resizable">进度</th>
+              <th class="resizable">截止备注</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- 需求：55061 excel问数合并至数据问答（截图中合并单元格效果） -->
+            <tr>
+              <td class="req" rowspan="7">
+                <span class="req-id">55061</span>
+                <span class="req-name">excel问数合并<br/>至数据问答</span>
+              </td>
+              <td>开发工作</td>
+              <td style="text-align:right">32</td>
+              <td>林川</td>
+              <td>2026/1/29</td>
+              <td>2026/2/10</td>
+              <td style="text-align:right">9</td>
+              <td>
+                <div class="progress">
+                  <span>30%</span>
+                  <span class="bar"><i style="width:30%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.4</td>
+            </tr>
+
+            <tr>
+              <td>开发工作</td>
+              <td style="text-align:right">40</td>
+              <td class="hl">立伟（提测人）</td>
+              <td>2026/1/29</td>
+              <td>2026/2/10</td>
+              <td style="text-align:right">9</td>
+              <td>
+                <div class="progress">
+                  <span>70%</span>
+                  <span class="bar"><i style="width:70%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.4</td>
+            </tr>
+
+            <tr>
+              <td>开发工作</td>
+              <td style="text-align:right">16</td>
+              <td>严峰</td>
+              <td>2026/1/29</td>
+              <td>2026/2/10</td>
+              <td style="text-align:right">9</td>
+              <td>
+                <div class="progress">
+                  <span>50%</span>
+                  <span class="bar"><i style="width:50%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.3、2.4</td>
+            </tr>
+
+            <tr>
+              <td>开发工作</td>
+              <td style="text-align:right">40</td>
+              <td>鹏钰</td>
+              <td>2026/1/29</td>
+              <td class="hl">2026/2/5 -> 2.10</td>
+              <td style="text-align:right">6</td>
+              <td>
+                <div class="progress">
+                  <span>0%</span>
+                  <span class="bar"><i style="width:0%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.4，年前完成开发和自测</td>
+            </tr>
+
+            <tr>
+              <td>开发工作</td>
+              <td style="text-align:right">30</td>
+              <td>大华</td>
+              <td>2026/1/29</td>
+              <td>2026/2/5</td>
+              <td style="text-align:right">6</td>
+              <td>
+                <div class="progress">
+                  <span>65%</span>
+                  <span class="bar"><i style="width:65%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.4</td>
+            </tr>
+
+            <tr>
+              <td>开发工作</td>
+              <td style="text-align:right">40</td>
+              <td class="hl">后义（提测人）</td>
+              <td>2026/1/29</td>
+              <td>2026/3/5</td>
+              <td style="text-align:right">26</td>
+              <td>
+                <div class="progress">
+                  <span>0%</span>
+                  <span class="bar"><i style="width:0%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.4</td>
+            </tr>
+
+            <tr>
+              <td>测试方案</td>
+              <td style="text-align:right">16</td>
+              <td>高翔</td>
+              <td>2026/1/29</td>
+              <td>2026/2/6</td>
+              <td style="text-align:right">7</td>
+              <td>
+                <div class="progress">
+                  <span>100%</span>
+                  <span class="bar"><i style="width:100%"></i></span>
+                </div>
+              </td>
+              <td class="note">截止2.3</td>
+            </tr>
+
+            <tr>
+              <td class="req muted">(同需求)</td>
+              <td>测试</td>
+              <td style="text-align:right">24</td>
+              <td>高翔</td>
+              <td>2026/2/11</td>
+              <td>2026/3/5</td>
+              <td style="text-align:right">17</td>
+              <td>
+                <div class="progress">
+                  <span class="muted">—</span>
+                  <span class="bar"><i style="width:0%"></i></span>
+                </div>
+              </td>
+              <td class="note"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="hint">
+      交互说明（原型）：支持搜索过滤；表头固定；表格区域滚动；列宽可拖动（拖动表头单元格右侧边界）。
+    </div>
+  </div>
+
+  <script>
+    const q = document.getElementById('q');
+    const reset = document.getElementById('reset');
+    const tbody = document.querySelector('#tbl tbody');
+
+    function normalize(s){
+      return (s || '').toString().trim().toLowerCase();
+    }
+
+    function filter(){
+      const kw = normalize(q.value);
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+
+      // 由于第一列“需求”有 rowspan，隐藏时要特别处理：这里简单做法是逐行隐藏（原型足够）
+      rows.forEach(tr => {
+        const text = normalize(tr.innerText);
+        tr.style.display = kw && !text.includes(kw) ? 'none' : '';
+      });
+    }
+
+    q.addEventListener('input', filter);
+    reset.addEventListener('click', () => {
+      q.value = '';
+      filter();
+    });
+  </script>
+</body>
+</html>

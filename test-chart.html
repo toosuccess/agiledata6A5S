@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图表测试</title>
+  <script src="https://unpkg.com/@antv/g2plot@latest/dist/g2plot.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .chart-container {
+      width: 800px;
+      height: 500px;
+      margin: 20px 0;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h1>图表库测试</h1>
+  <p>测试@antv/g2plot图表库是否能够正常显示柱状图</p>
+  
+  <div class="chart-container" id="test-chart"></div>
+  
+  <script>
+    // 测试数据
+    const data = [
+      { user: '高翔', type: '未完成任务数', value: 5 },
+      { user: '高翔', type: '剩余工时', value: 66 },
+      { user: '高翔', type: '未解决Bug数', value: 2 },
+      { user: '张洋', type: '未完成任务数', value: 3 },
+      { user: '张洋', type: '剩余工时', value: 24 },
+      { user: '张洋', type: '未解决Bug数', value: 1 },
+      { user: '李华', type: '未完成任务数', value: 4 },
+      { user: '李华', type: '剩余工时', value: 32 },
+      { user: '李华', type: '未解决Bug数', value: 0 }
+    ];
+    
+    try {
+      console.log('开始初始化图表...');
+      
+      // 创建图表
+      const chart = new G2Plot.Column('test-chart', {
+        xField: 'user',
+        yField: 'value',
+        seriesField: 'type',
+        isGroup: true,
+        label: {
+          position: 'middle',
+          style: {
+            fill: '#fff',
+            opacity: 0.6
+          }
+        },
+        color: ['#1890ff', '#52c41a', '#faad14'],
+        tooltip: {
+          formatter: (datum) => {
+            return {
+              name: datum.user,
+              value: datum.value
+            };
+          }
+        },
+        data: data
+      });
+      
+      console.log('渲染图表...');
+      chart.render();
+      console.log('图表渲染完成');
+    } catch (error) {
+      console.error('图表初始化错误:', error);
+      document.getElementById('test-chart').innerHTML = '<p style="color: red; padding: 20px;">图表初始化失败: ' + error.message + '</p>';
+    }
+  </script>
+</body>
+</html>

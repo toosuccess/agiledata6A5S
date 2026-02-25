@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.agiledata.mapper.TaskMapper">
+    <select id="getTaskList" resultType="com.agiledata.entity.TaskInfo">
+        SELECT 
+            t.迭代名称 AS sprintName, 
+            t.任务ID AS taskId, 
+            t.需求ID AS requirementId, 
+            t.需求名称 AS requirementName, 
+            t.任务名称 AS taskName, 
+            t.指派给 AS assignee, 
+            t.任务类型 AS taskType, 
+            t.任务状态 AS taskStatus, 
+            t.计划开始 AS plannedStartDate, 
+            t.计划结束 AS plannedEndDate, 
+            t.预计工时 AS estimatedHours, 
+            t.已耗工时 AS spentHours, 
+            t.进度状况 AS progressStatus 
+        FROM weekly_report_task t 
+        WHERE 
+            t.`进度状况` IN ('延期','滞后','缓慢','正常') and t.`任务状态` not in ('done','closed','cancel')  and t.任务名称 not like '%每日报工%'
+            AND t.`指派给` = #{assignee}
+    </select>
+    
+    <select id="getTaskListByRequirementId" resultType="com.agiledata.entity.TaskInfo">
+        SELECT 
+            t.迭代名称 AS sprintName, 
+            t.任务ID AS taskId, 
+            t.需求ID AS requirementId, 
+            t.需求名称 AS requirementName, 
+            t.任务名称 AS taskName, 
+            t.指派给 AS assignee, 
+            t.任务类型 AS taskType, 
+            t.任务状态 AS taskStatus, 
+            t.计划开始 AS plannedStartDate, 
+            t.计划结束 AS plannedEndDate, 
+            t.预计工时 AS estimatedHours, 
+            t.已耗工时 AS spentHours, 
+            t.进度状况 AS progressStatus 
+        FROM weekly_report_task t 
+        WHERE 
+            t.`进度状况` IN ('延期','滞后','缓慢','正常') and t.`任务状态` not in ('done','closed','cancel')  and t.任务名称 not like '%每日报工%'
+            AND t.`指派给` = #{assignee}
+            AND t.`需求ID` = #{requirementId}
+    </select>
+
+    <select id="getRequirements" resultType="com.agiledata.entity.TaskInfo">
+        SELECT 
+            CASE WHEN t.需求ID = '0' OR t.需求ID IS NULL OR t.需求ID = '' THEN t.任务ID ELSE t.需求ID END AS requirementId, 
+            CASE WHEN t.需求ID = '0' OR t.需求ID IS NULL OR t.需求ID = '' THEN t.任务名称 ELSE t.需求名称 END AS requirementName, 
+            t.指派给 AS assignee,
+            SUM(t.预计工时) AS estimatedHours,
+            SUM(t.已耗工时) AS spentHours,
+            CASE WHEN t.需求ID = '0' OR t.需求ID IS NULL OR t.需求ID = '' THEN '非需求任务' ELSE '需求任务' END AS taskCategory,
+            GROUP_CONCAT(t.任务ID) AS taskIds,
+            MIN(t.计划开始) AS plannedStartDate,
+            MAX(t.计划结束) AS plannedEndDate,
+            MAX(CASE WHEN t.进度状况 = '延期' THEN 1 ELSE 0 END) AS isDelayed,
+            MIN(CASE WHEN t.任务状态 IN ('done', 'closed') THEN 1 ELSE 0 END) AS isAllCompleted
+        FROM weekly_report_task t 
+        WHERE 
+            t.`进度状况` IN ('延期','滞后','缓慢','正常') and t.`任务状态` not in ('cancel')  and t.任务名称 not like '%每日报工%'
+            AND t.`指派给` = #{assignee}
+        GROUP BY 
+            CASE WHEN t.需求ID = '0' OR t.需求ID IS NULL OR t.需求ID = '' THEN t.任务ID ELSE t.需求ID END,
+            CASE WHEN t.需求ID = '0' OR t.需求ID IS NULL OR t.需求ID = '' THEN t.任务名称 ELSE t.需求名称 END,
+            t.指派给,
+            CASE WHEN t.需求ID = '0' OR t.需求ID IS NULL OR t.需求ID = '' THEN '非需求任务' ELSE '需求任务' END
+    </select>
+</mapper>

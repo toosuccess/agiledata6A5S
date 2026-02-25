@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改后的概览网格</title>
+    <style>
+        /* 关键样式：使各个div块不换行 */
+        .overview-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 16px;
+        }
+        
+        /* 保持统计卡片的基本样式 */
+        .stat-card {
+            background-color: #f5f7fa;
+            padding: 20px;
+            border-radius: 8px;
+            min-width: 180px;
+            flex-shrink: 0;
+        }
+        
+        .el-statistic__head {
+            font-size: 14px;
+            color: #606266;
+            margin-bottom: 8px;
+        }
+        
+        .el-statistic__number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #303133;
+        }
+    </style>
+</head>
+<body>
+    <div data-v-7a7a37b1="" class="overview-grid">
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">过去5个工作日累计报工</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number">40.5h/32h</span>
+            </div>
+        </div>
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">已分配工时</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number" style="">20h</span>
+            </div>
+        </div>
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">累计未解决bug数</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number">0个</span>
+            </div>
+        </div>
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">延期任务数</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number">0个</span>
+            </div>
+        </div>
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">临期任务数</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number">0个</span>
+            </div>
+        </div>
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">滞后任务数</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number">0个</span>
+            </div>
+        </div>
+        <div data-v-7a7a37b1="" class="el-statistic stat-card">
+            <div class="el-statistic__head">缓慢任务数</div>
+            <div class="el-statistic__content">
+                <span class="el-statistic__number" style="color: rgb(250, 173, 20); font-weight: 700;">1个</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
